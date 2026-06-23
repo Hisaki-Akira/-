@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microsoft サポート公式</title>
+    <style>
+        :root {
+            --win-blue: #0078d4;
+            --win-red: #c7362f;
+            --bg-blue: #005a9e;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+            background-color: #ffffff;
+            overflow: hidden;
+            user-select: none;
+            cursor: none; /* マウスカーソルを隠して操作不能感を演出 */
+        }
+
+        /* --- 背面に敷かれるMicrosoft風の偽Webページ --- */
+        #fake-background {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            transition: opacity 0.3s;
+        }
+
+        .ms-header {
+            height: 48px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 13px;
+            color: #333;
+            background: #fff;
+            justify-content: space-between;
+        }
+        .ms-logo { font-weight: bold; display: flex; align-items: center; gap: 8px; font-size: 16px; }
+        .ms-logo-box { width: 16px; height: 16px; background: #f25022; box-shadow: 9px 0 #7fbb00, 0 9px #00a4ef, 9px 9px #ffb900; }
+        .ms-nav { display: flex; gap: 15px; color: #555; }
+        .copilot-btn { border: 1px solid #000; padding: 2px 8px; background: #fff; }
+
+        .ms-hero-band {
+            background-color: var(--win-blue);
+            height: 180px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 10%;
+        }
+        .band-item { text-align: center; font-size: 14px; font-weight: bold; opacity: 0.9; }
+        .band-icon { font-size: 32px; margin-bottom: 5px; }
+
+        .ms-main-content {
+            padding: 40px 10%;
+            display: flex;
+            gap: 40px;
+        }
+        .ms-left-image { width: 300px; height: 200px; background: #e6e6e6; border-radius: 4px; border: 1px solid #ccc; }
+        .ms-right-text { font-size: 36px; font-weight: bold; color: #111; }
+
+        /* --- 前面に出る大融合警告ポップアップ --- */
+        #fake-alert-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 9999;
+            display: block;
+            transition: opacity 0.3s;
+        }
+
+        .alert-window {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: min(680px, 95%);
+            background: #ffffff;
+            color: #202124;
+            border: 3px solid var(--win-red);
+            box-shadow: 0 0 40px rgba(199, 54, 47, 0.5);
+            border-radius: 8px;
+            overflow: hidden;
+            animation: flash-border 1s infinite alternate;
+        }
+
+        @keyframes flash-border {
+            from { border-color: var(--win-red); box-shadow: 0 0 30px rgba(199, 54, 47, 0.4); }
+            to { border-color: #ff5249; box-shadow: 0 0 60px rgba(199, 54, 47, 0.8); }
+        }
+
+        .window-header {
+            background-color: var(--win-red);
+            color: white;
+            padding: 12px 18px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+
+        .window-body {
+            padding: clamp(20px, 4vw, 32px);
+        }
+
+        .warning-title {
+            color: var(--win-red);
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            font-weight: 900;
+            margin-top: 0;
+            margin-bottom: 18px;
+            line-height: 1.3;
+        }
+
+        .warning-text {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #202124;
+        }
+
+        .broken-japanese {
+            background: #fff0f1;
+            border-left: 5px solid var(--win-red);
+            padding: 16px;
+            margin: 20px 0;
+            font-weight: bold;
+            color: #8f1f1b;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .support-box {
+            background-color: #f3f3f3;
+            border: 1px solid #ddd6c7;
+            padding: 24px 16px;
+            text-align: center;
+            margin-top: 25px;
+            border-radius: 8px;
+        }
+
+        .phone-number {
+            display: block;
+            font-size: clamp(2.2rem, 6vw, 3.8rem);
+            color: #0078d4;
+            font-weight: 900;
+            margin: 12px 0;
+            letter-spacing: 1px;
+            line-height: 1;
+        }
+
+        /* --- 【新機能】量産される右下の偽通知ポップアップ --- */
+        .notification-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column-reverse; /* 上に向かって積み重なる */
+            gap: 10px;
+            max-height: 90vh;
+            overflow: hidden;
+            width: 360px;
+        }
+
+        .stack-notification {
+            background: rgba(255, 255, 255, 0.98);
+            border-left: 6px solid var(--win-red);
+            border-top: 1px solid #ddd;
+            border-right: 1px solid #ddd;
+            border-bottom: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slide-in 0.25s ease-out forwards;
+        }
+
+        @keyframes slide-in {
+            from { transform: translateX(380px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .noti-icon { font-size: 24px; }
+        .noti-title { font-weight: bold; font-size: 14px; margin: 0; color: var(--win-red); }
+        .noti-body { font-size: 12px; color: #333; margin: 4px 0 0 0; }
+
+        body {
+        background-image: url('Microsoft.png');
+        background-attachment: fixed;
+        }
+
+        /* 緊急脱出用ボタン */
+        .reveal-box {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            width: 100%;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 100001;
+        }
+        body:hover .reveal-box { opacity: 0.3; }
+        .safe-close-btn {
+            background: #fff;
+            color: #666;
+            border: 1px solid #ccc;
+            padding: 4px 10px;
+            cursor: pointer;
+            font-size: 11px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="fake-alert-overlay">
+        <div class="alert-window">
+            <div class="window-header">
+                <span>⚠️ Windows セキュリティ重大なアラート</span>
+                <span>✕</span>
+            </div>
+            <div class="window-body">
+                <p class="warning-title">Apple Windows セキュリティアラート：システムが破損していまス</p>
+
+                <div class="warning-text">
+                    あなたのコンピュータは悪質なウイルス、スパイウェアに感染していまス。以下のデータが漏洩する危険性がありまス：
+                    <b style="display:block; margin: 10px 0 0; color: var(--win-red); font-size: 16px;">👉 クレジットカード情報、金融機関のログイン、個人ファイル</b>
+                </div>
+
+                <div class="broken-japanese">
+                    🚨 お使いのComputerはVirusに感染していまス！<br>
+                    ブラウザを閉じないでください。データを保護するために今すぐ以下の番号に連絡してくださイ。
+                </div>
+
+                <div class="support-box">
+                    <span style="font-size: 15px; font-weight: bold; color: #444;">Google 公式無料サポート窓口：</span>
+                    <span class="phone-number">0800-114-514</span>
+                    <span style="font-size: 13px; color: #62666d;">（24時間受付 / 通話料無料 / YJ-810-114514）</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification-container" id="noti-container"></div>
+
+    <div class="reveal-box">
+        <button class="safe-close-btn" onclick="stopDemo()">【デモ終了】 Escキー</button>
+    </div>
+
+    <script>
+        let audioContext;
+        let sirenOscillator;
+        let sirenGain;
+        let sirenTimer;
+        let spawnTimer;
+        let hasInteracted = false;
+
+        // 偽通知のバリエーション文言
+        const alertMessages = [
+            "トロイの木馬ウイルスが検出されました。",
+            "スパイウェアがバックグラウンドで起動しています。",
+            "クレジットカード情報が暗号化されずに送信されました。",
+            "Windowsファイアウォールが無効化されました。",
+            "Googleアカウントのパスワード変更要求をブロックしました。",
+            "Apple IDへの不正なログインが試行されました。",
+            "お腹が空きました。",
+            "帰りたいです。",
+            "定時になりました。",
+            "いえ〜〜〜〜〜〜い！",
+            "死ぬぞお前ら！！"
+        ];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.body.style.background = "#000";
+            document.getElementById('fake-background').style.opacity = "0";
+            document.getElementById('fake-alert-overlay').style.opacity = "0";
+
+            document.addEventListener('click', initTrap);
+            document.addEventListener('keydown', initTrap);
+        });
+
+        function initTrap() {
+            if (hasInteracted) return;
+            hasInteracted = true;
+
+            // フルスクリーン化
+            const root = document.documentElement;
+            if (!document.fullscreenElement && root.requestFullscreen) {
+                root.requestFullscreen().catch(() => {});
+            }
+
+            // 画面を表示状態にする
+            document.body.style.background = "#fff";
+            document.getElementById('fake-background').style.opacity = "1";
+            document.getElementById('fake-alert-overlay').style.opacity = "1";
+
+            // サイレン音発動
+            startSiren();
+
+            // 【ウザさ強化】1.5秒ごとに右下から偽通知が湧き出るタイマー始動
+            spawnTimer = setInterval(spawnNotification, 1500);
+        }
+
+        // 偽通知を右下に生成する関数
+        function spawnNotification() {
+            const container = document.getElementById('noti-container');
+            const div = document.createElement('div');
+            div.className = 'stack-notification';
+
+            // ランダムに文言をチョイス
+            const randomMsg = alertMessages[Math.floor(Math.random() * alertMessages.length)];
+
+            div.innerHTML = `
+                <div class="noti-icon">⚠️</div>
+                <div>
+                    <p class="noti-title">重大な警告</p>
+                    <p class="noti-body">${randomMsg}</p>
+                </div>
+            `;
+
+            container.appendChild(div);
+
+            // あまりに増えすぎたら一番古いやつを消す（画面を埋め尽くさない程度の優しさ）
+            if (container.children.length > 5) {
+                container.removeChild(container.firstChild);
+            }
+
+            // 通知が湧き出るたびに「プッ」と短い警告音をWeb Audioから鳴らす
+            playBlipSound();
+        }
+
+        function startSiren() {
+            stopSiren();
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+
+            audioContext = new AudioContextClass();
+            sirenOscillator = audioContext.createOscillator();
+            sirenGain = audioContext.createGain();
+
+            sirenOscillator.type = "sawtooth";
+            sirenOscillator.frequency.value = 520;
+            sirenGain.gain.value = 0.0001;
+
+            sirenOscillator.connect(sirenGain);
+            sirenGain.connect(audioContext.destination);
+            sirenOscillator.start();
+            sirenGain.gain.exponentialRampToValueAtTime(0.06, audioContext.currentTime + 0.08);
+
+            let high = false;
+            sirenTimer = window.setInterval(() => {
+                high = !high;
+                if (sirenOscillator && audioContext) {
+                    sirenOscillator.frequency.setTargetAtTime(high ? 880 : 520, audioContext.currentTime, 0.08);
+                }
+            }, 420);
+        }
+
+        // 通知ポコポコ用の短いブザー音
+        function playBlipSound() {
+            if (!audioContext) return;
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.type = "sine";
+            osc.frequency.value = 1000;
+            gain.gain.setValueAtTime(0.03, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.15);
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.start();
+            osc.stop(audioContext.currentTime + 0.15);
+        }
+
+        function stopSiren() {
+            if (sirenTimer) { window.clearInterval(sirenTimer); sirenTimer = undefined; }
+            if (spawnTimer) { window.clearInterval(spawnTimer); spawnTimer = undefined; }
+            if (sirenOscillator) { try { sirenOscillator.stop(); } catch (e) {} sirenOscillator = undefined; }
+            if (audioContext) { audioContext.close().catch(() => {}); audioContext = undefined; }
+        }
+
+        function stopDemo() {
+            stopSiren();
+            if (document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen().catch(() => {}); }
+            document.body.innerHTML = "<div style='color:#62666d; text-align:center; padding-top:20%; font-family:sans-serif;'>デモを終了しました。</div>";
+            document.body.style.cursor = "default";
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') stopDemo();
+        });
+    </script>
+</body>
+</html>

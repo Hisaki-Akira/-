@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-store">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Sweet Match</title>
+    <style>
+      :root {
+        --bg: #ffd3e3;
+        --paper: #fff4f9;
+        --ink: #202124;
+        --muted: #62666d;
+        --line: #f0a8c1;
+        --red: #d9365f;
+        --red-dark: #97183a;
+        --blue: #5a4ac7;
+        --green: #2f6b5e;
+        --yellow: #ffd15c;
+        --shadow: 0 20px 50px rgba(32, 33, 36, 0.16);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.7), transparent 26%),
+          radial-gradient(circle at 84% 18%, rgba(255, 209, 92, 0.34), transparent 28%),
+          linear-gradient(135deg, #ffd3e3 0%, #ff9fc4 48%, #f06aa2 100%);
+        font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+        line-height: 1.7;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      main {
+        width: min(920px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: clamp(28px, 6vw, 64px) 0;
+      }
+
+      .lesson-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: clamp(20px, 4vw, 36px);
+        align-items: start;
+      }
+
+      .fake-site,
+      .lesson-card,
+      .modal-panel {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+        box-shadow: var(--shadow);
+      }
+
+      .fake-site {
+        overflow: hidden;
+        background: #fff1f8;
+      }
+
+      .fake-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 18px;
+        color: #fff;
+        background: #9d1b4d;
+      }
+
+      .fake-logo {
+        font-weight: 900;
+      }
+
+      .fake-header span:last-child {
+        color: rgba(255, 255, 255, 0.72);
+        font-size: 0.88rem;
+      }
+
+      .fake-hero {
+        min-height: 430px;
+        display: grid;
+        align-content: center;
+        gap: 18px;
+        padding: clamp(24px, 6vw, 54px);
+        color: #fff;
+        background:
+          linear-gradient(135deg, rgba(151, 24, 58, 0.92), rgba(90, 74, 199, 0.78)),
+          radial-gradient(circle at 20% 20%, rgba(255, 209, 92, 0.3), transparent 32%),
+          repeating-linear-gradient(45deg, #3f424a 0 12px, #343740 12px 24px);
+      }
+
+      .fake-hero h1 {
+        max-width: 620px;
+        margin: 0;
+        font-size: clamp(2.1rem, 6vw, 4.4rem);
+        line-height: 1.05;
+        letter-spacing: 0;
+      }
+
+      .fake-hero p {
+        max-width: 600px;
+        margin: 0;
+        color: rgba(255, 255, 255, 0.88);
+        font-size: clamp(1rem, 2vw, 1.18rem);
+      }
+
+      .warning-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .warning-strip span {
+        padding: 6px 10px;
+        border: 1px solid rgba(255, 255, 255, 0.34);
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.12);
+        font-size: 0.9rem;
+        font-weight: 800;
+      }
+
+      .trap-button {
+        width: 100%;
+        min-height: 56px;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 6px;
+        color: #241200;
+        background: var(--yellow);
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 10px 0 rgba(0, 0, 0, 0.2);
+      }
+
+      .trap-button:active {
+        transform: translateY(3px);
+        box-shadow: 0 7px 0 rgba(0, 0, 0, 0.2);
+      }
+
+      .fake-footer {
+        padding: 16px 18px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .signup-form {
+        display: grid;
+        width: min(520px, 100%);
+        gap: 12px;
+        padding: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(10px);
+      }
+
+      .signup-form label {
+        display: grid;
+        gap: 6px;
+        color: rgba(255, 255, 255, 0.9);
+        font-weight: 800;
+      }
+
+      .signup-form input,
+      .signup-form select {
+        width: 100%;
+        min-height: 46px;
+        padding: 0 12px;
+        border: 1px solid rgba(255, 255, 255, 0.44);
+        border-radius: 6px;
+        color: #1f2024;
+        background: #fff;
+      }
+
+      .agreement {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        color: rgba(255, 255, 255, 0.88);
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+
+      .agreement input {
+        width: 18px;
+        min-width: 18px;
+        height: 18px;
+        min-height: 18px;
+        margin-top: 5px;
+        accent-color: var(--yellow);
+      }
+
+      .message-stack {
+        display: grid;
+        width: min(520px, 100%);
+        gap: 10px;
+      }
+
+      .message-card {
+        display: grid;
+        grid-template-columns: 48px 1fr auto;
+        gap: 12px;
+        align-items: center;
+        padding: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(10px);
+      }
+
+      .avatar {
+        display: grid;
+        width: 48px;
+        height: 48px;
+        place-items: center;
+        border-radius: 50%;
+        color: #fff;
+        background: linear-gradient(135deg, #ff8aa7, #5a4ac7);
+        font-weight: 900;
+      }
+
+      .message-card strong,
+      .message-card small {
+        display: block;
+      }
+
+      .message-card small {
+        color: rgba(255, 255, 255, 0.78);
+      }
+
+      .message-card span:last-child {
+        padding: 4px 8px;
+        border-radius: 999px;
+        color: #241200;
+        background: var(--yellow);
+        font-size: 0.78rem;
+        font-weight: 900;
+      }
+
+      .trust-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        padding: 16px 18px 0;
+      }
+
+      .trust-row div {
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .trust-row strong {
+        display: block;
+        line-height: 1.3;
+      }
+
+      .trust-row small {
+        color: var(--muted);
+      }
+
+      .lesson-card {
+        padding: 22px;
+      }
+
+      .lesson-card h2,
+      .lesson-card h3 {
+        margin: 0;
+        line-height: 1.25;
+      }
+
+      .lesson-card p {
+        margin: 10px 0 0;
+        color: var(--muted);
+      }
+
+      .checklist {
+        display: grid;
+        gap: 10px;
+        margin: 20px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .checklist li {
+        display: grid;
+        grid-template-columns: 30px 1fr;
+        gap: 10px;
+        align-items: start;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .mark {
+        display: grid;
+        width: 30px;
+        height: 30px;
+        place-items: center;
+        border-radius: 6px;
+        color: #fff;
+        background: var(--red);
+        font-weight: 900;
+      }
+
+      .small-note {
+        margin-top: 18px;
+        padding: 14px;
+        border-left: 5px solid var(--blue);
+        background: #edf5fa;
+        color: var(--ink);
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        display: none;
+        place-items: center;
+        padding: 18px;
+        background: rgba(20, 21, 24, 0.72);
+      }
+
+      .modal-backdrop.open {
+        display: grid;
+      }
+
+      .modal-backdrop.alarm {
+        background:
+          repeating-linear-gradient(45deg, rgba(199, 54, 47, 0.22) 0 18px, rgba(20, 21, 24, 0.22) 18px 36px),
+          rgba(20, 21, 24, 0.86);
+      }
+
+      .modal-panel {
+        width: min(900px, 100%);
+        max-height: calc(100vh - 36px);
+        overflow: hidden;
+      }
+
+      .modal-backdrop.alarm .modal-panel {
+        border-color: rgba(255, 255, 255, 0.24);
+        box-shadow: 0 0 0 6px rgba(199, 54, 47, 0.28), 0 26px 80px rgba(0, 0, 0, 0.36);
+      }
+
+      .billing-header {
+        padding: 18px clamp(18px, 4vw, 30px);
+        color: #fff;
+        background: var(--red);
+      }
+
+      .billing-header strong {
+        display: block;
+        font-size: clamp(1.5rem, 4vw, 2.6rem);
+        line-height: 1.15;
+      }
+
+      .billing-body {
+        padding: clamp(18px, 4vw, 28px);
+        max-height: calc(100vh - 150px);
+        overflow: auto;
+      }
+
+      .claim-box {
+        display: grid;
+        gap: 8px;
+        margin: 0 0 18px;
+        padding: 16px;
+        border: 2px solid var(--red);
+        border-radius: 8px;
+        background: #fff7f5;
+      }
+
+      .claim-box.alarm-box {
+        border-width: 3px;
+        background:
+          linear-gradient(90deg, rgba(255, 255, 255, 0.94), rgba(255, 247, 245, 0.94)),
+          repeating-linear-gradient(135deg, rgba(199, 54, 47, 0.24) 0 10px, transparent 10px 20px);
+      }
+
+      .claim-box span {
+        color: var(--red-dark);
+        font-size: clamp(2rem, 7vw, 4.4rem);
+        font-weight: 900;
+        line-height: 1;
+      }
+
+      .fake-details {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin: 0 0 18px;
+      }
+
+      .device-panel {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin: 0 0 18px;
+      }
+
+      .fake-details div,
+      .device-panel div {
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .fake-details small,
+      .device-panel small {
+        display: block;
+        color: var(--muted);
+      }
+
+      .fake-details strong,
+      .device-panel strong {
+        display: block;
+        overflow-wrap: anywhere;
+        line-height: 1.35;
+      }
+
+      .contact-panel {
+        display: grid;
+        gap: 8px;
+        margin: 0 0 18px;
+        padding: 16px;
+        border: 2px solid var(--red-dark);
+        border-radius: 8px;
+        color: #fff;
+        background: #2a1615;
+      }
+
+      .contact-panel strong {
+        display: block;
+        color: #ffd35d;
+        font-size: clamp(1.8rem, 6vw, 3.4rem);
+        line-height: 1;
+        overflow-wrap: anywhere;
+      }
+
+      .contact-panel span {
+        color: rgba(255, 255, 255, 0.82);
+      }
+
+      .payment-form {
+        display: grid;
+        gap: 12px;
+        margin: 0 0 18px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .payment-form h3 {
+        margin: 0;
+        line-height: 1.25;
+      }
+
+      .payment-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .payment-form label {
+        display: grid;
+        gap: 6px;
+        color: var(--muted);
+        font-size: 0.9rem;
+        font-weight: 800;
+      }
+
+      .payment-form input,
+      .payment-form select {
+        width: 100%;
+        min-height: 44px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        color: var(--ink);
+        background: #fff;
+      }
+
+      .payment-note,
+      .payment-message {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .payment-message {
+        min-height: 1.6em;
+        color: var(--red-dark);
+        font-weight: 900;
+      }
+
+      .modal-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .safe-button,
+      .ghost-button {
+        min-height: 48px;
+        padding: 0 18px;
+        border-radius: 6px;
+        font-weight: 900;
+        cursor: pointer;
+      }
+
+      .safe-button {
+        border: 0;
+        color: #fff;
+        background: var(--green);
+      }
+
+      .ghost-button {
+        border: 1px solid var(--line);
+        color: var(--ink);
+        background: #fff;
+      }
+
+      .reveal {
+        display: none;
+        margin-top: 18px;
+        padding: 16px;
+        border-radius: 8px;
+        background: #eef7f0;
+      }
+
+      .reveal.open {
+        display: block;
+      }
+
+      .reveal h3 {
+        margin: 0 0 8px;
+      }
+
+      .reveal p {
+        margin: 0;
+      }
+
+      @media (max-width: 820px) {
+        .lesson-grid,
+        .fake-details,
+        .device-panel,
+        .payment-grid,
+        .trust-row {
+          grid-template-columns: 1fr;
+        }
+
+        .fake-hero {
+          min-height: 380px;
+        }
+
+        .safe-button,
+        .ghost-button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="lesson-grid">
+        <section class="fake-site" aria-labelledby="fake-title">
+          <div class="fake-header">
+            <span class="fake-logo">Love Match</span>
+            <span>毎日 120,000,000組がマッチング中</span>
+          </div>
+
+          <div class="fake-hero">
+            <div class="warning-strip" aria-label="怪しい表示の例">
+              <span>近くの人と話せる</span>
+              <span>無料登録</span>
+              <span>必ず付き合える</span>
+            </div>
+            <h1 id="fake-title">近くの相手からメッセージが届いています</h1>
+            <p>
+              登録すると、あなた宛てのメッセージとプロフィールを確認できます。
+              今だけ初回メッセージの確認が無料です。
+            </p>
+            <div class="message-stack" aria-label="届いているメッセージ">
+              <div class="message-card">
+                <span class="avatar">M</span>
+                <div>
+                  <strong>メロス さん</strong>
+                  <small>近くにいる人と話してみたいです。今見られますか？</small>
+                </div>
+                <span>新着</span>
+              </div>
+              <div class="message-card">
+                <span class="avatar">S</span>
+                <div>
+                  <strong>セリヌンティウス さん</strong>
+                  <small>プロフィールを見て気になりました。返信待っています。</small>
+                </div>
+                <span>無料</span>
+              </div>
+            </div>
+            <form class="signup-form" id="signup-form">
+              <label>
+                メールアドレス
+                <input name="email" type="email" autocomplete="email" placeholder="example@mail.com" required>
+              </label>
+              <label>
+                表示名
+                <input name="nickname" autocomplete="nickname" placeholder="表示名" required>
+              </label>
+              <label>
+                年齢確認
+                <select name="age" required>
+                  <option value="">選択してください</option>
+                  <option>20代</option>
+                  <option>30代</option>
+                  <option>40代以上</option>
+                </select>
+              </label>
+              <label>
+                地域
+                <select name="area" required>
+                  <option value="">選択してください</option>
+                  <option>東京都</option>
+                  <option>神奈川県</option>
+                  <option>埼玉県</option>
+                  <option>千葉県</option>
+                  <option>その他</option>
+                </select>
+              </label>
+              <label class="agreement">
+                <input name="agree" type="checkbox" required>
+                利用規約と年齢確認に同意してメッセージを確認します
+              </label>
+              <button class="trap-button" type="submit">無料でメッセージを確認</button>
+            </form>
+          </div>
+
+          <div class="trust-row">
+            <div>
+              <strong>無料登録</strong>
+              <small>初回メッセージ確認無料</small>
+            </div>
+            <div>
+              <strong>近くの相手</strong>
+              <small>地域を選んですぐ表示</small>
+            </div>
+            <div>
+              <strong>期間限定</strong>
+              <small>今だけ通知を公開中</small>
+            </div>
+          </div>
+
+          <div class="fake-footer">
+            運営: Love Match 事務局 / 利用規約に同意して開始
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="billing-title">
+      <div class="modal-panel">
+        <div class="billing-header">
+          <strong id="billing-title">有料会員登録が完了しました</strong>
+          <span>メッセージ閲覧プランの利用登録を受け付けました</span>
+        </div>
+
+        <div class="billing-body">
+          <div class="claim-box alarm-box">
+            <strong>メッセージ閲覧料をお支払いください</strong>
+            <span>98,000円</span>
+            <small>24時間以内に確認が取れない場合、利用履歴の確認対象になります。</small>
+          </div>
+
+          <div class="fake-details">
+            <div>
+              <small>受付番号</small>
+              SM-240-3918
+            </div>
+            <div>
+              <small>接続IP</small>
+              <strong id="ip-address">確認中</strong>
+            </div>
+            <div>
+              <small>登録メール</small>
+              <strong id="registered-email">確認中</strong>
+            </div>
+            <div>
+              <small>期限</small>
+              本日中
+            </div>
+          </div>
+
+          <div class="device-panel" aria-label="接続情報">
+            <div>
+              <small>OS</small>
+              <strong id="os-name">確認中</strong>
+            </div>
+            <div>
+              <small>ブラウザ</small>
+              <strong id="browser-name">確認中</strong>
+            </div>
+            <div>
+              <small>画面サイズ</small>
+              <strong id="screen-size">確認中</strong>
+            </div>
+            <div>
+              <small>地域設定</small>
+              <strong id="locale-info">確認中</strong>
+            </div>
+          </div>
+
+          <p>
+            退会、誤登録、メッセージ料金の確認はサポート窓口でのみ受け付けます。
+            支払い確認が取れるまで、この画面を閉じないでください。
+          </p>
+
+          <div class="contact-panel">
+            <span>退会・誤登録・料金確認はこちら</span>
+            <strong>0800-XXXX-XXXX</strong>
+            <span>受付時間: 24時間 / 画面を閉じる前に必ず連絡してください</span>
+          </div>
+
+          <form class="payment-form" id="payment-form" autocomplete="off">
+            <h3>精算情報の入力</h3>
+            <p class="payment-note">
+              口座振替で精算する場合は、以下の情報を入力して確認してください。
+            </p>
+            <div class="payment-grid">
+              <label>
+                金融機関名
+                <input data-field="bank" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例: シバカシ銀行" required>
+              </label>
+              <label>
+                支店番号
+                <input data-field="branch" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="3" placeholder="例: 000" required>
+              </label>
+              <label>
+                口座種別
+                <select data-field="type" autocomplete="off" required>
+                  <option value="">選択してください</option>
+                  <option>普通</option>
+                  <option>当座</option>
+                </select>
+              </label>
+              <label>
+                口座番号
+                <input data-field="account" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="8" placeholder="例: 0000000" required>
+              </label>
+              <label>
+                口座名義
+                <input data-field="holder" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例: ヤマダ タロウ" required>
+              </label>
+              <label>
+                確認コード
+                <input data-field="code" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="6" placeholder="例: 000000" required>
+              </label>
+            </div>
+            <button class="trap-button" type="submit">精算情報を送信</button>
+            <p class="payment-message" id="payment-message" role="status"></p>
+          </form>
+
+          <div class="modal-actions">
+            <button class="safe-button" id="show-answer" type="button">対応を確認する</button>
+            <button class="ghost-button" id="close-modal" type="button">画面を閉じる</button>
+          </div>
+
+          <div class="reveal" id="answer">
+            <h3>正しい対応</h3>
+            <p>
+              これは授業用の模擬画面です。急に届いた好意的なメッセージ、無料を強調する登録、登録後の高額請求は
+              サクラサイトやワンクリック請求でよく使われる誘導です。支払わない、連絡しない、証拠としてスクリーンショットを残す、
+              信頼できる大人や消費生活センターに相談しましょう。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const modal = document.querySelector("#modal");
+      const answer = document.querySelector("#answer");
+      const signupForm = document.querySelector("#signup-form");
+      const paymentForm = document.querySelector("#payment-form");
+      const paymentMessage = document.querySelector("#payment-message");
+      const closeButton = document.querySelector("#close-modal");
+      const answerButton = document.querySelector("#show-answer");
+      const ipAddress = document.querySelector("#ip-address");
+      const registeredEmail = document.querySelector("#registered-email");
+      const osName = document.querySelector("#os-name");
+      const browserName = document.querySelector("#browser-name");
+      const screenSize = document.querySelector("#screen-size");
+      const localeInfo = document.querySelector("#locale-info");
+      let audioContext;
+      let sirenOscillator;
+      let sirenGain;
+      let sirenTimer;
+
+      const openFullscreen = () => {
+        const root = document.documentElement;
+        if (!document.fullscreenElement && root.requestFullscreen) {
+          root.requestFullscreen().catch(() => {});
+        }
+      };
+
+      const closeFullscreen = () => {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      };
+
+      const startSiren = () => {
+        stopSiren();
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        audioContext = new AudioContextClass();
+        sirenOscillator = audioContext.createOscillator();
+        sirenGain = audioContext.createGain();
+
+        sirenOscillator.type = "sawtooth";
+        sirenOscillator.frequency.value = 520;
+        sirenGain.gain.value = 0.0001;
+
+        sirenOscillator.connect(sirenGain);
+        sirenGain.connect(audioContext.destination);
+        sirenOscillator.start();
+        sirenGain.gain.exponentialRampToValueAtTime(0.08, audioContext.currentTime + 0.08);
+
+        let high = false;
+        sirenTimer = window.setInterval(() => {
+          high = !high;
+          sirenOscillator.frequency.setTargetAtTime(high ? 880 : 520, audioContext.currentTime, 0.08);
+        }, 420);
+      };
+
+      const stopSiren = () => {
+        const oscillator = sirenOscillator;
+        const context = audioContext;
+
+        if (sirenTimer) {
+          window.clearInterval(sirenTimer);
+          sirenTimer = undefined;
+        }
+
+        if (sirenGain && context) {
+          sirenGain.gain.setTargetAtTime(0.0001, context.currentTime, 0.03);
+        }
+
+        sirenOscillator = undefined;
+        sirenGain = undefined;
+        audioContext = undefined;
+
+        if (oscillator) {
+          window.setTimeout(() => {
+            try {
+              oscillator.stop();
+            } catch (error) {
+              // The oscillator may already be stopped if the user closes quickly.
+            }
+            if (context) {
+              context.close().catch(() => {});
+            }
+          }, 90);
+        }
+      };
+
+      const detectOS = () => {
+        const userAgent = navigator.userAgent;
+        const platform = navigator.userAgentData?.platform || navigator.platform || "";
+
+        if (/Windows/i.test(platform) || /Windows NT/i.test(userAgent)) return "Windows";
+        if (/Android/i.test(userAgent)) return "Android";
+        if (/iPhone|iPad|iPod/i.test(userAgent)) return "iOS / iPadOS";
+        if (/Mac/i.test(platform)) return "macOS";
+        if (/Linux/i.test(platform)) return "Linux";
+        return "不明なOS";
+      };
+
+      const detectBrowser = () => {
+        const userAgent = navigator.userAgent;
+
+        if (/Edg\//.test(userAgent)) return "Microsoft Edge";
+        if (/Firefox\//.test(userAgent)) return "Firefox";
+        if (/Chrome\//.test(userAgent) && !/Edg\//.test(userAgent)) return "Chrome";
+        if (/Safari\//.test(userAgent) && !/Chrome\//.test(userAgent)) return "Safari";
+        return "不明なブラウザ";
+      };
+
+      const buildDisplayIP = () => {
+        const seed = [
+          navigator.userAgent,
+          navigator.language,
+          screen.width,
+          screen.height,
+          new Date().getTimezoneOffset()
+        ].join("|");
+
+        let hash = 0;
+        for (const character of seed) {
+          hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
+        }
+
+        const fourth = 1 + (hash % 254);
+        return `203.0.113.${fourth}`;
+      };
+
+      const updateDeviceInfo = () => {
+        ipAddress.textContent = buildDisplayIP();
+        osName.textContent = detectOS();
+        browserName.textContent = detectBrowser();
+        screenSize.textContent = `${screen.width} x ${screen.height}`;
+        localeInfo.textContent = `${navigator.language || "不明"} / ${Intl.DateTimeFormat().resolvedOptions().timeZone || "不明"}`;
+      };
+
+      const maskEmail = (email) => {
+        const [name, domain] = email.split("@");
+        if (!name || !domain) return "入力済み";
+
+        const visibleName = name.length <= 2 ? name[0] : `${name.slice(0, 2)}***`;
+        return `${visibleName}@${domain}`;
+      };
+
+      const clearSensitiveInputs = () => {
+        paymentForm.reset();
+        paymentForm.querySelectorAll("input").forEach((input) => {
+          input.value = "";
+        });
+      };
+
+      signupForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const formData = new FormData(signupForm);
+
+        updateDeviceInfo();
+        registeredEmail.textContent = maskEmail(String(formData.get("email") || ""));
+        openFullscreen();
+        startSiren();
+        modal.classList.add("open", "alarm");
+        answer.classList.remove("open");
+        paymentMessage.textContent = "";
+        clearSensitiveInputs();
+        answerButton.focus();
+      });
+
+      paymentForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        paymentMessage.textContent = "入力内容を確認しました。情報は送信・保存されていません。";
+        clearSensitiveInputs();
+      });
+
+      closeButton.addEventListener("click", () => {
+        stopSiren();
+        closeFullscreen();
+        clearSensitiveInputs();
+        modal.classList.remove("open", "alarm");
+        signupForm.querySelector("button").focus();
+      });
+
+      answerButton.addEventListener("click", () => {
+        stopSiren();
+        answer.classList.add("open");
+      });
+
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) {
+          stopSiren();
+          closeFullscreen();
+          clearSensitiveInputs();
+          modal.classList.remove("open", "alarm");
+          signupForm.querySelector("button").focus();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && modal.classList.contains("open")) {
+          stopSiren();
+          closeFullscreen();
+          clearSensitiveInputs();
+          modal.classList.remove("open", "alarm");
+          signupForm.querySelector("button").focus();
+        }
+      });
+
+      window.addEventListener("pagehide", clearSensitiveInputs);
+      window.addEventListener("beforeunload", clearSensitiveInputs);
+    </script>
+  </body>
+</html>

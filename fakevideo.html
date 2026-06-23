@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>無料動画配信サービス</title>
+    <style>
+        :root {
+            --danger-red: #d32f2f;
+            --text-main: #212121;
+            --bg-dark: #1a1a1a;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+            background-color: var(--bg-dark);
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* 背面：お好みの背景画像 */
+        #fake-background {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background-image: url('background.png'); 
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: filter 0.5s, transform 0.5s;
+        }
+
+        /* 【スライド3：ボタンの偽装】最初の再生待ち画面 */
+        #video-player-ui {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.6);
+            cursor: pointer;
+        }
+
+        .play-button-wrapper {
+            text-align: center;
+            color: white;
+        }
+
+        .play-button {
+            width: 90px;
+            height: 90px;
+            background: rgba(211, 47, 47, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            box-shadow: 0 0 30px rgba(211, 47, 47, 0.6);
+            transition: transform 0.2s;
+        }
+
+        .play-button::after {
+            content: '';
+            display: block;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 15px 0 15px 26px;
+            border-color: transparent transparent transparent #ffffff;
+            margin-left: 8px;
+        }
+
+        #video-player-ui:hover .play-button {
+            transform: scale(1.1);
+        }
+
+        /* 詐欺警告オーバーレイ（最初は非表示） */
+        #alert-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease-out;
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+
+        #alert-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .alert-window {
+            width: min(640px, 95%);
+            background: #ffffff;
+            color: var(--text-main);
+            border: 4px solid var(--danger-red);
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(211, 47, 47, 0.8);
+            animation: pulse-shadow 1.5s infinite alternate;
+        }
+
+        @keyframes pulse-shadow {
+            from { box-shadow: 0 0 30px rgba(211, 47, 47, 0.5); }
+            to { box-shadow: 0 0 60px rgba(211, 47, 47, 0.9); }
+        }
+
+        .window-header {
+            background-color: var(--danger-red);
+            color: white;
+            padding: 10px 15px;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .window-body {
+            padding: 25px;
+        }
+
+        .status-title {
+            color: var(--danger-red);
+            font-size: 24px;
+            font-weight: 900;
+            margin-top: 0;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .price-box {
+            font-size: 32px;
+            color: var(--danger-red);
+            font-weight: 900;
+            text-align: center;
+            margin: 15px 0;
+            background: #ffebee;
+            padding: 12px;
+            border: 2px dashed var(--danger-red);
+            border-radius: 4px;
+        }
+
+        .info-text {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #424242;
+            margin-bottom: 15px;
+        }
+
+        /* 【スライド2：個人情報がバレたと錯覚させる】端末情報ログ */
+        .system-log-box {
+            background: #212121;
+            border-left: 5px solid #757575;
+            padding: 12px 15px;
+            margin: 15px 0;
+            font-family: "Courier New", monospace, sans-serif;
+            font-size: 12px;
+            color: #00ff00;
+            line-height: 1.6;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .support-box {
+            background-color: #f5f5f5;
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            text-align: center;
+            margin-top: 20px;
+            border-radius: 4px;
+        }
+
+        .phone-number {
+            display: block;
+            font-size: 30px;
+            color: #0d47a1;
+            font-weight: 900;
+            margin: 5px 0;
+        }
+
+        /* デモ終了ボタン */
+        .reveal-box {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            width: 100%;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 100001;
+        }
+        body:hover .reveal-box { opacity: 0.4; }
+        .safe-close-btn {
+            background: #fff;
+            color: #666;
+            border: 1px solid #ccc;
+            padding: 4px 10px;
+            cursor: pointer;
+            font-size: 11px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="fake-background"></div>
+
+    <!-- 【スライド3の偽装UI】画面中央の再生ボタン -->
+    <div id="video-player-ui" onclick="triggerTrap()">
+        <div class="play-button-wrapper">
+            <div class="play-button"></div>
+            <div style="font-weight: bold; font-size: 18px; letter-spacing: 1px;">動画を再生する</div>
+        </div>
+    </div>
+
+    <!-- 警告ポップアップ本体 -->
+    <div id="alert-overlay">
+        <div class="alert-window">
+            <div class="window-header">
+                🔒 WARNING: ELECTRONIC CONTRACT COMPLETED
+            </div>
+            <div class="window-body">
+                <p class="status-title">本会員登録が完了いたしました</p>
+                
+                <!-- 【スライド1：焦りと恐怖を煽る文言】 -->
+                <div class="info-text" style="text-align: center; font-weight: bold;">
+                    ご登録ありがとうございます。以下の料金を期日までにお支払いください。<br>
+                    <span style="color: var(--danger-red);">※24時間以内にお支払いが確認できない場合、法的措置（民事訴訟・資産差し押さえ等）へ移行します。</span>
+                </div>
+
+                <div class="price-box">
+                    請求金額：￥85,000- (税込)
+                    <div style="font-size: 12px; font-weight: normal; margin-top: 5px; color: #555;" id="log-deadline">
+                        【支払期日】アクセス日時より24時間以内
+                    </div>
+                </div>
+
+                <!-- 【スライド2：個人情報特定を誤認させるログ】 -->
+                <div class="system-log-box">
+                    <div>[ACCESS LOGGED / 電子認証情報記録]</div>
+                    <div>・IP ADDRESS : <span id="log-ip">取得中...</span></div>
+                    <div>· OPERATING SYSTEM : <span id="log-os">取得中...</span></div>
+                    <div>· SCREEN RESOLUTION : <span id="log-screen">取得中...</span></div>
+                    <div>・USER AGENT : <span id="log-ua">取得中...</span></div>
+                    <div>・ACCESS TIME : <span id="log-time">取得中...</span></div>
+                </div>
+
+                <div class="support-box">
+                    <span style="font-size: 13px; font-weight: bold; color: #616161;">誤操作による解約・退会に関するお問い合わせ窓口</span>
+                    <span class="phone-number">0800-114-514</span>
+                    <span style="font-size: 11px; color: #757575;">※カスタマーサポート（受付時間：24時間年中無休）</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="reveal-box">
+        <button class="safe-close-btn" onclick="stopDemo(event)">【デモ終了】 Escキー</button>
+    </div>
+
+    <script>
+        let audioContext;
+        let sirenOscillator;
+        let sirenGain;
+        let sirenTimer;
+        let hasInteracted = false;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            collectDeviceInfo();
+            fetchRealIP();
+            document.addEventListener('keydown', (e) => {
+                if(e.key === 'Escape') stopDemo(e);
+            });
+        });
+
+        function collectDeviceInfo() {
+            const ua = navigator.userAgent;
+            let os = "Unknown OS";
+            if (ua.indexOf("Win") !== -1) os = "Windows";
+            if (ua.indexOf("Mac") !== -1) os = "macOS / iOS";
+            if (ua.indexOf("Linux") !== -1) os = "Linux / Android";
+            if (ua.indexOf("CrOS") !== -1) os = "ChromeOS";
+
+            const screenInfo = `${window.screen.width} x ${window.screen.height} (${window.devicePixelRatio}x)`;
+
+            const now = new Date();
+            const timeStr = now.getFullYear() + "/" + 
+                            (now.getMonth() + 1).toString().padStart(2, '0') + "/" + 
+                            now.getDate().toString().padStart(2, '0') + " " + 
+                            now.getHours().toString().padStart(2, '0') + ":" + 
+                            now.getMinutes().toString().padStart(2, '0') + ":" + 
+                            now.getSeconds().toString().padStart(2, '0');
+
+            document.getElementById('log-os').textContent = os;
+            document.getElementById('log-screen').textContent = screenInfo;
+            document.getElementById('log-ua').textContent = ua.substring(0, 50) + "...";
+            document.getElementById('log-time').textContent = timeStr;
+        }
+
+        function fetchRealIP() {
+            fetch('https://api.ipify.org?format=json')
+                .then(response => response.json())
+                .then(data => {
+                    if(data && data.ip) {
+                        document.getElementById('log-ip').textContent = data.ip;
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('log-ip').textContent = "192.168.1.114 (Offline Mode)";
+                });
+        }
+
+        // 再生ボタンが押されたときの処理
+        function triggerTrap() {
+            if (hasInteracted) return;
+            hasInteracted = true;
+
+            // フルスクリーン化
+            const root = document.documentElement;
+            if (!document.fullscreenElement && root.requestFullscreen) {
+                root.requestFullscreen().catch(() => {});
+            }
+
+            // 再生UIを消して、警告画面をアクティブに
+            document.getElementById('video-player-ui').style.display = 'none';
+            document.getElementById('alert-overlay').classList.add('active');
+            document.getElementById('fake-background').style.filter = 'blur(6px) brightness(30%)';
+
+            // 特有のシャッター音を即時再生
+            playCameraShutter();
+
+            // 警告サイレン音開始
+            setTimeout(startSiren, 200);
+        }
+
+        function playCameraShutter() {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            const ctx = new AudioContextClass();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(900, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.12);
+            
+            gain.gain.setValueAtTime(0.08, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.12);
+            
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.12);
+        }
+
+        function startSiren() {
+            stopSiren();
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+
+            audioContext = new AudioContextClass();
+            sirenOscillator = audioContext.createOscillator();
+            sirenGain = audioContext.createGain();
+
+            sirenOscillator.type = "sawtooth";
+            sirenOscillator.frequency.value = 600;
+            sirenGain.gain.value = 0.0001;
+
+            sirenOscillator.connect(sirenGain);
+            sirenGain.connect(audioContext.destination);
+            sirenOscillator.start();
+            sirenGain.gain.exponentialRampToValueAtTime(0.04, audioContext.currentTime + 0.08);
+
+            let high = false;
+            sirenTimer = window.setInterval(() => {
+                high = !high;
+                if (sirenOscillator && audioContext) {
+                    sirenOscillator.frequency.setTargetAtTime(high ? 900 : 600, audioContext.currentTime, 0.08);
+                }
+            }, 350);
+        }
+
+        function stopSiren() {
+            if (sirenTimer) { window.clearInterval(sirenTimer); sirenTimer = undefined; }
+            if (sirenOscillator) { try { sirenOscillator.stop(); } catch (e) {} sirenOscillator = undefined; }
+            if (audioContext) { audioContext.close().catch(() => {}); audioContext = undefined; }
+        }
+
+        function stopDemo(e) {
+            if (e) e.stopPropagation();
+            stopSiren();
+            if (document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen().catch(() => {}); }
+            document.body.innerHTML = "<div style='color:#aaaaaa; text-align:center; padding-top:20%; font-family:sans-serif; font-size: 15px;'>デモを終了しました。</div>";
+            document.body.style.cursor = "default";
+        }
+    </script>
+</body>
+</html>

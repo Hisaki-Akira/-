@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>プレゼンデモ画面</title>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+        
+        /* PDFを表示するエリア */
+        #pdf-viewer {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* 偽通知ポップアップのスタイル */
+        .fake-notification {
+            position: fixed;
+            bottom: -100px;
+            right: 20px;
+            width: 360px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: bottom 0.5s ease-in-out;
+            z-index: 9999;
+            font-family: sans-serif;
+        }
+        .fake-notification.show { bottom: 20px; }
+        .noti-icon { font-size: 24px; }
+        .noti-title { font-weight: bold; font-size: 14px; margin: 0; }
+        .noti-body { font-size: 12px; color: #555; margin: 4px 0 0 0; }
+    </style>
+</head>
+<body>
+
+    <iframe id="pdf-viewer" src="slide.pdf#page=1"></iframe>
+
+    <div id="notification" class="fake-notification" onclick="goToTrap()">
+        <div class="noti-icon">🔔</div>
+        <div>
+            <p class="noti-title">システム警告</p>
+            <p class="noti-body">アカウントに異常なアクセスが検出されました。クリックして確認してください。</p>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        const triggerPage = 5; // 【設定】何ページ目で罠を仕掛けるか（例：5ページ目）
+        const pdfViewer = document.getElementById('pdf-viewer');
+
+        // キーボードの矢印キーでページをめくる処理をシミュレート
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowRight' || event.key === 'Space') {
+                // 次のページへ
+                currentPage++;
+                updatePdfPage();
+            } else if (event.key === 'ArrowLeft') {
+                // 前のページへ
+                if (currentPage > 1) currentPage--;
+                updatePdfPage();
+            }
+        });
+
+        function updatePdfPage() {
+            // PDFの表示ページを切り替える
+            pdfViewer.src = `slide.pdf#page=${currentPage}`;
+
+            // 指定したページに到達したら、3秒後に偽ポップアップを出す
+            if (currentPage === triggerPage) {
+                setTimeout(() => {
+                    document.getElementById('notification').classList.add('show');
+                }, 3000); 
+            }
+        }
+
+        // ポップアップをクリックしたらワンクリ画面へ
+        function goToTrap() {
+            window.location.href = 'oneclick.html';
+        }
+    </script>
+</body>
+</html>
